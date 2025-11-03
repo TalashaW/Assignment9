@@ -1,0 +1,41 @@
+2025-10-30 21:24:45,545 - __main__ - INFO - Addition: 10.0 + 5.0 from 127.0.0.1
+2025-10-30 21:24:45,545 - app.operations - INFO - Add result: 15.0
+2025-10-30 21:24:46,186 - __main__ - INFO - Multiplication: 10.0 / 0.0 from 127.0.0.1
+2025-10-30 21:24:46,187 - app.operations - ERROR - Division by zero attempted: 10.0 / 0.0
+2025-10-30 21:24:46,187 - __main__ - ERROR - Divide Operation Error: Cannot divide by zero!
+2025-10-30 21:24:46,190 - __main__ - ERROR - HTTPException on /divide: Cannot divide by zero!
+2025-10-30 21:40:39,268 - __main__ - INFO - Addition: 5.0 + 2.0 from 127.0.0.1
+2025-10-30 21:40:39,269 - app.operations - INFO - Add result: 7.0
+2025-10-30 21:40:40,088 - __main__ - INFO - Subtraction: 5.0 - 2.0 from 127.0.0.1
+2025-10-30 21:40:41,247 - __main__ - INFO - Multiplication: 5.0 * 2.0 from 127.0.0.1
+2025-10-30 21:40:41,249 - app.operations - INFO - Multiplication: 5.0 * 2.0 = 10.0
+2025-10-30 21:40:42,648 - __main__ - INFO - Multiplication: 5.0 / 2.0 from 127.0.0.1
+2025-10-30 21:40:42,649 - app.operations - INFO - Division: 5.0 / 2.0 = 2.5
+2025-10-30 21:46:03,955 - __main__ - INFO - Addition: 10.0 + 5.0 from 127.0.0.1
+2025-10-30 21:46:03,956 - app.operations - INFO - Add result: 15.0
+2025-10-30 21:46:04,612 - __main__ - INFO - Division: 10.0 / 0.0 from 127.0.0.1
+2025-10-30 21:46:04,613 - app.operations - ERROR - Division by zero attempted: 10.0 / 0.0
+2025-10-30 21:46:04,613 - __main__ - ERROR - Divide Operation Error: Cannot divide by zero!
+2025-10-30 21:46:04,613 - __main__ - ERROR - HTTPException on /divide: Cannot divide by zero!
+2025-10-30 22:28:24,628 - __main__ - INFO - Addition: 4.0 + 2.0 from 127.0.0.1
+2025-10-30 22:28:24,629 - app.operations - INFO - Add result: 6.0
+2025-10-30 22:28:26,042 - __main__ - INFO - Subtraction: 4.0 - 2.0 from 127.0.0.1
+2025-10-30 22:28:27,338 - __main__ - INFO - Multiplication: 4.0 * 2.0 from 127.0.0.1
+2025-10-30 22:28:27,340 - app.operations - INFO - Multiplication: 4.0 * 2.0 = 8.0
+2025-10-30 22:28:29,130 - __main__ - INFO - Division: 4.0 / 2.0 from 127.0.0.1
+2025-10-30 22:28:29,131 - app.operations - INFO - Division: 4.0 / 2.0 = 2.0
+2025-10-30 22:28:36,597 - __main__ - INFO - Addition: 2.5 + 2.0 from 127.0.0.1
+2025-10-30 22:28:36,598 - app.operations - INFO - Add result: 4.5
+2025-10-30 22:28:37,745 - __main__ - INFO - Subtraction: 2.5 - 2.0 from 127.0.0.1
+2025-10-30 22:28:39,351 - __main__ - INFO - Multiplication: 2.5 * 2.0 from 127.0.0.1
+2025-10-30 22:28:39,353 - app.operations - INFO - Multiplication: 2.5 * 2.0 = 5.0
+2025-10-30 22:28:40,720 - __main__ - INFO - Division: 2.5 / 2.0 from 127.0.0.1
+2025-10-30 22:28:40,722 - app.operations - INFO - Division: 2.5 / 2.0 = 1.25
+2025-10-30 22:28:42,233 - __main__ - INFO - Addition: 2.5 + 2.0 from 127.0.0.1
+2025-10-30 22:28:42,235 - app.operations - INFO - Add result: 4.5
+2025-10-30 22:29:29,797 - __main__ - INFO - Addition: 10.0 + 5.0 from 127.0.0.1
+2025-10-30 22:29:29,798 - app.operations - INFO - Add result: 15.0
+2025-10-30 22:29:30,424 - __main__ - INFO - Division: 10.0 / 0.0 from 127.0.0.1
+2025-10-30 22:29:30,425 - app.operations - ERROR - Division by zero attempted: 10.0 / 0.0
+2025-10-30 22:29:30,425 - __main__ - ERROR - Divide Operation Error: Cannot divide by zero!
+2025-10-30 22:29:30,425 - __main__ - ERROR - HTTPException on /divide: Cannot divide by zero!

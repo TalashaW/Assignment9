@@ -1,5 +1,18 @@
 # tests/e2e/test_e2e.py
 
+"""
+End-to-End (E2E) Tests for FastAPI Calculator Application
+
+This module contains E2E tests that verify the complete functionality of the calculator
+application from the user's perspective. These tests use Playwright to automate browser
+interactions and ensure that the frontend correctly communicates with the backend API.
+
+These tests cover
+    - Basic rendering: Verifies that pages load and display correctly
+    - Calculator operations: Tests arithmetic operations (addition, subtraction, etc.)
+    - Error handling: Ensures invalid operations are handled gracefully
+
+"""
 import pytest  # Import the pytest framework for writing and running tests
 
 # The following decorators and functions define E2E tests for the FastAPI calculator application.
@@ -43,7 +56,7 @@ def test_calculator_add(page, fastapi_server):
     
     # Use an assertion to check that the text within the result div (with id 'result') is exactly "Result: 15".
     # This verifies that the addition operation was performed correctly and the result is displayed as expected.
-    assert page.inner_text('#result') == 'Result: 15'
+    assert page.inner_text('#result') == 'Calculation Result: 15'
 
 @pytest.mark.e2e
 def test_calculator_divide_by_zero(page, fastapi_server):
