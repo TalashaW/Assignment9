@@ -1,17 +1,21 @@
-# FastAPI Calculator with Testing & CI/CD
+# FastAPI Calculator with PostgreSQL Database Integration
 
-A comprehensive, tested FastAPI application that performs arithmetic operations with automated testing, logging, and continuous integration via GitHub Actions.
+A comprehensive FastAPI application integrated with PostgreSQL database, demonstrating CRUD operations, relational database design, and Docker Compose orchestration with pgAdmin for database management.
+
 ---
 
 # Overview
-This project demonstrates modern software development practices by implementing a web-based calculator with a complete testing suite. It includes unit tests, integration tests, end-to-end tests, comprehensive logging, and automated CI/CD pipeline using GitHub Actions.
+
+This project demonstrates modern full-stack development practices by implementing a calculator application with complete database integration. It includes PostgreSQL database setup, table relationships with foreign keys, CRUD operations, pgAdmin interface, and Docker containerization for consistent deployment.
+
+---
 
 # 🧩 1. Install Homebrew (Mac Only)
 
 > Skip this step if you're on Windows.
 
 Homebrew is a package manager for macOS.  
-You’ll use it to easily install Git, Python, Docker, etc.
+You'll use it to easily install Git, Python, Docker, etc.
 
 **Install Homebrew:**
 
@@ -123,16 +127,48 @@ You should see a success message.
 
 # 🧩 3. Clone the Repository
 
-Now you can safely clone the course project:
+Now you can safely clone the project:
 
 ```bash
-git https://github.com/TalashaW/Assignment8
-cd https://github.com/TalashaW/Assignment8
+git clone <your-repository-url>
+cd <your-repository-name>
 ```
 
 ---
 
-# 🛠️ 4. Install Python 3.10+
+# 🛠️ 4. Install Docker Desktop
+
+This project uses Docker Compose to run multiple services (FastAPI, PostgreSQL, pgAdmin) in containers.
+
+## Install Docker Desktop
+
+- **MacOS (Homebrew)**
+
+```bash
+brew install --cask docker
+```
+
+Then open Docker Desktop from Applications.
+
+- **Windows**
+
+Download and install [Docker Desktop for Windows](https://www.docker.com/products/docker-desktop/).  
+✅ Make sure you enable **WSL 2** during setup if prompted.
+
+**Verify Docker:**
+
+```bash
+docker --version
+docker-compose --version
+```
+
+**Start Docker Desktop** and ensure it's running (check the system tray/menu bar).
+
+---
+
+# 🛠️ 5. Install Python 3.10+ (Optional)
+
+> You don't strictly need Python installed locally since Docker runs it, but it's useful for development.
 
 ## Install Python
 
@@ -159,49 +195,359 @@ python --version
 
 ---
 
-### Install Required Packages
+### Install Required Packages (Optional - for local development)
 
 ```bash
 pip install -r requirements.txt
 ```
-**Dependencies:**
-- fastapi - Web framework
-- uvicorn - ASGI server
-- python-dotenv - Environment variable management
-- pytest - Testing framework
-- pytest-playwright - E2E testing
-- pytest-cov - Code coverage
-- jinja2 - Template engine
 
-##Install Playwright browsers(for e2e tests):
-playwright install
+**Dependencies:**
+- fastapi==0.115.4 - Web framework
+- uvicorn==0.32.0 - ASGI server
+- pydantic==2.9.2 - Data validation
+- jinja2==3.1.4 - Template engine
+- psycopg2-binary==2.9.9 - PostgreSQL adapter
+- sqlalchemy==2.0.23 - SQL toolkit
+
 ---
 
+# 🚀 6. Running the Project with Docker
 
-# 🚀 5. Running the Project
+## Start All Services
+
+```bash
+docker-compose up --build
 ```
-The application will be available at: http://localhost:8000
-Features Available:
 
-Homepage: http://localhost:8000 - Calculator interface
-API Endpoints:
+This will start three containers:
+- **web** (FastAPI application) on port 8000
+- **db** (PostgreSQL database) on port 5432
+- **pgadmin** (Database management UI) on port 5050
 
-POST /add - Addition
-POST /subtract - Subtraction
-POST /multiply - Multiplication
-POST /divide - Division
+**Wait for these messages:**
+- ✅ `postgres_db | database system is ready to accept connections`
+- ✅ `fastapi_calculator | Uvicorn running on http://0.0.0.0:8000`
+- ✅ `pgadmin | Listening at: http://[::]:80`
 
-**Example API Usage:
+---
 
+## Access the Services
+
+| Service | URL | Credentials |
+|---------|-----|-------------|
+| **FastAPI App** | http://localhost:8000 | N/A |
+| **API Documentation** | http://localhost:8000/docs | N/A |
+| **pgAdmin** | http://localhost:5050 | Email: `admin@example.com`<br>Password: `admin` |
+
+---
+
+# 🗄️ 7. Database Setup in pgAdmin
+
+## Step 1: Login to pgAdmin
+
+1. Open http://localhost:5050 in your browser
+2. Login with:
+   - **Email:** `admin@example.com`
+   - **Password:** `admin`
+
+## Step 2: Register PostgreSQL Server
+
+1. Right-click **Servers** → **Register** → **Server**
+2. **General Tab:**
+   - Name: `FastAPI Calculator DB`
+3. **Connection Tab:**
+   - Host name/address: `db`
+   - Port: `5432`
+   - Maintenance database: `fastapi_db`
+   - Username: `postgres`
+   - Password: `postgres`
+   - ☑️ Save password
+
+4. Click **Save**
+
+## Step 3: Open Query Tool
+
+1. Expand: **Servers** → **FastAPI Calculator DB** → **Databases** → **fastapi_db**
+2. Right-click **fastapi_db** → **Query Tool**
+
+---
+
+# 📊 8. Execute SQL Operations
+
+All SQL scripts are located in the `sql_scripts/` directory. Execute them in order:
+
+## A. Create Tables
+
+**File:** `sql_scripts/01_create_tables.sql`
+
+```sql
+CREATE TABLE users (
+    id SERIAL PRIMARY KEY,
+    username VARCHAR(50) NOT NULL UNIQUE,
+    email VARCHAR(100) NOT NULL UNIQUE,
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+);
+
+CREATE TABLE calculations (
+    id SERIAL PRIMARY KEY,
+    operation VARCHAR(20) NOT NULL,
+    operand_a FLOAT NOT NULL,
+    operand_b FLOAT NOT NULL,
+    result FLOAT NOT NULL,
+    timestamp TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    user_id INTEGER NOT NULL,
+    FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
+);
+```
+
+**Expected Output:** `CREATE TABLE` (twice)
+
+---
+
+## B. Insert Data
+
+**File:** `sql_scripts/02_insert_data.sql`
+
+```sql
+-- Insert Users
+INSERT INTO users (username, email) 
+VALUES 
+('alice', 'alice@example.com'), 
+('bob', 'bob@example.com');
+
+-- Insert Calculations
+INSERT INTO calculations (operation, operand_a, operand_b, result, user_id)
+VALUES
+('add', 2, 3, 5, 1),
+('divide', 10, 2, 5, 1),
+('multiply', 4, 5, 20, 2);
+```
+
+**Expected Output:** `INSERT 0 2` and `INSERT 0 3`
+
+---
+
+## C. Query Data
+
+**File:** `sql_scripts/03_queries.sql`
+
+```sql
+-- Retrieve all users
+SELECT * FROM users;
+
+-- Retrieve all calculations
+SELECT * FROM calculations;
+
+-- Join users and calculations
+SELECT u.username, c.operation, c.operand_a, c.operand_b, c.result
+FROM calculations c
+JOIN users u ON c.user_id = u.id;
+```
+
+**Expected Output:** 2 rows, 3 rows, and 3 rows respectively
+
+---
+
+## D. Update Data
+
+**File:** `sql_scripts/04_update_data.sql`
+
+```sql
+-- Update a calculation result
+UPDATE calculations
+SET result = 6
+WHERE id = 1;
+
+-- Verify the update
+SELECT * FROM calculations WHERE id = 1;
+```
+
+**Expected Output:** `UPDATE 1` and 1 row with result = 6
+
+---
+
+## E. Delete Data
+
+**File:** `sql_scripts/05_delete_data.sql`
+
+```sql
+-- Delete a calculation
+DELETE FROM calculations
+WHERE id = 2;
+
+-- Verify the deletion
+SELECT * FROM calculations;
+```
+
+**Expected Output:** `DELETE 1` and 2 remaining rows
+
+---
+
+# 🎯 9. API Usage Examples
+
+The FastAPI calculator provides REST endpoints for arithmetic operations.
+
+## Using curl
+
+```bash
+# Addition
 curl -X POST "http://localhost:8000/add" \
   -H "Content-Type: application/json" \
   -d '{"a": 10, "b": 5}'
 
-**Response
-  {
+# Subtraction
+curl -X POST "http://localhost:8000/subtract" \
+  -H "Content-Type: application/json" \
+  -d '{"a": 10, "b": 5}'
+
+# Multiplication
+curl -X POST "http://localhost:8000/multiply" \
+  -H "Content-Type: application/json" \
+  -d '{"a": 10, "b": 5}'
+
+# Division
+curl -X POST "http://localhost:8000/divide" \
+  -H "Content-Type: application/json" \
+  -d '{"a": 10, "b": 5}'
+```
+
+## Expected Response
+
+```json
+{
   "result": 15
 }
 ```
+
+## Interactive API Documentation
+
+Visit http://localhost:8000/docs to use the interactive Swagger UI where you can:
+- Test all endpoints
+- View request/response schemas
+- See example values
+
+---
+
+# 🛑 10. Stopping the Application
+
+## Stop All Containers
+
+```bash
+docker-compose down
+```
+
+## Stop and Remove Volumes (Fresh Start)
+
+```bash
+docker-compose down -v
+```
+
+**⚠️ Warning:** This will delete all database data!
+
+---
+
+# 📁 11. Project Structure
+
+```
+fastapi-calculator/
+├── app/
+│   └── operations.py          # Calculator operations
+├── templates/
+│   └── index.html             # Frontend interface
+├── sql_scripts/               # SQL operation scripts
+│   ├── 01_create_tables.sql
+│   ├── 02_insert_data.sql
+│   ├── 03_queries.sql
+│   ├── 04_update_data.sql
+│   └── 05_delete_data.sql
+├── screenshots/               # Assignment documentation
+├── documentation/             # Project documentation
+├── logs/                      # Application logs
+├── docker-compose.yml         # Service orchestration
+├── Dockerfile                 # FastAPI container build
+├── requirements.txt           # Python dependencies
+├── main.py                    # Application entry point
+└── README.md                  # This file
+```
+
+---
+
+# 🔧 12. Troubleshooting
+
+## Port Already in Use
+
+**Problem:** Port 8000, 5432, or 5050 is already occupied
+
+**Solution:**
+
+```bash
+# Check what's using the port (Windows)
+netstat -ano | findstr :8000
+
+# Check what's using the port (Mac/Linux)
+lsof -i :8000
+
+# Stop all Docker containers
+docker-compose down
+
+# Or modify ports in docker-compose.yml
+```
+
+---
+
+## Cannot Connect to Database in pgAdmin
+
+**Problem:** pgAdmin shows connection error
+
+**Solutions:**
+- ✅ Use hostname `db`, NOT `localhost` or `127.0.0.1`
+- ✅ Verify credentials: `postgres` / `postgres`
+- ✅ Wait 30-60 seconds after startup for database initialization
+- ✅ Check containers are running: `docker ps`
+- ✅ Check logs: `docker-compose logs db`
+
+---
+
+## Tables Already Exist Error
+
+**Problem:** `ERROR: relation "users" already exists`
+
+**Solution:**
+
+```sql
+-- Drop existing tables first
+DROP TABLE IF EXISTS calculations CASCADE;
+DROP TABLE IF EXISTS users CASCADE;
+
+-- Then recreate them
+```
+
+---
+
+## pgAdmin Connection Timeout
+
+**Problem:** "Application has lost the database connection"
+
+**Solution:** Click "OK" to reconnect. This is normal after idle periods. Your data is safe.
+
+---
+
+## Docker Build Fails
+
+**Problem:** `docker-compose up --build` fails
+
+**Solution:**
+
+```bash
+# Clean Docker cache
+docker system prune -a
+
+# Rebuild without cache
+docker-compose build --no-cache
+
+# Restart Docker Desktop
+```
+
 ---
 
 # 🔥 Useful Commands Cheat Sheet
@@ -213,28 +559,55 @@ curl -X POST "http://localhost:8000/add" \
 | Configure Git Global Username  | `git config --global user.name "Your Name"`      |
 | Configure Git Global Email     | `git config --global user.email "you@example.com"` |
 | Clone Repository                | `git clone <repo-url>`                          |
-| Create Virtual Environment     | `python3 -m venv venv`                           |
-| Activate Virtual Environment   | `source venv/bin/activate` / `venv\Scripts\activate.bat` |
-| Install Python Packages        | `pip install -r requirements.txt`               |
-| Build Docker Image              | `docker build -t <image-name> .`                |
-| Run Docker Container            | `docker run -it --rm <image-name>`               |
+| Start Docker Services           | `docker-compose up --build`                      |
+| Stop Docker Services            | `docker-compose down`                            |
+| View Running Containers         | `docker ps`                                      |
+| View Container Logs             | `docker-compose logs <service-name>`             |
+| Access PostgreSQL CLI           | `docker exec -it postgres_db psql -U postgres -d fastapi_db` |
 | Push Code to GitHub             | `git add . && git commit -m "message" && git push` |
 
 ---
 
-# 📋 Notes
+# 📊 Database Schema
 
-- Install **Homebrew** first on Mac.
-- Install and configure **Git** and **SSH** before cloning.
-- Use **Python 3.10+** and **virtual environments** for Python projects.
-- **Docker** is optional depending on the project.
+## Users Table
+
+Stores user account information.
+
+| Column | Type | Constraints | Description |
+|--------|------|-------------|-------------|
+| id | SERIAL | PRIMARY KEY | Auto-incrementing user ID |
+| username | VARCHAR(50) | NOT NULL, UNIQUE | Unique username |
+| email | VARCHAR(100) | NOT NULL, UNIQUE | Unique email address |
+| created_at | TIMESTAMP | DEFAULT CURRENT_TIMESTAMP | Account creation time |
+
+## Calculations Table
+
+Stores calculation history with foreign key to users.
+
+| Column | Type | Constraints | Description |
+|--------|------|-------------|-------------|
+| id | SERIAL | PRIMARY KEY | Auto-incrementing calculation ID |
+| operation | VARCHAR(20) | NOT NULL | Operation type (add, subtract, etc.) |
+| operand_a | FLOAT | NOT NULL | First number |
+| operand_b | FLOAT | NOT NULL | Second number |
+| result | FLOAT | NOT NULL | Calculation result |
+| timestamp | TIMESTAMP | DEFAULT CURRENT_TIMESTAMP | When calculation was performed |
+| user_id | INTEGER | NOT NULL, FOREIGN KEY | References users(id) ON DELETE CASCADE |
+
+**Relationship:** One user → Many calculations (One-to-Many)
+
+---
+
 
 ---
 
 # 📎 Quick Links
 
-- [Homebrew](https://brew.sh/)
+- [FastAPI Documentation](https://fastapi.tiangolo.com/)
+- [PostgreSQL Documentation](https://www.postgresql.org/docs/)
+- [Docker Desktop](https://www.docker.com/products/docker-desktop/)
+- [pgAdmin Documentation](https://www.pgadmin.org/docs/)
 - [Git Downloads](https://git-scm.com/downloads)
 - [Python Downloads](https://www.python.org/downloads/)
-- [Docker Desktop](https://www.docker.com/products/docker-desktop/)
 - [GitHub SSH Setup Guide](https://docs.github.com/en/authentication/connecting-to-github-with-ssh)
